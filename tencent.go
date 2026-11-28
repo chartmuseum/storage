@@ -19,7 +19,6 @@ package storage
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"io/ioutil"
 	"net/http"
 	"net/url"
@@ -87,15 +86,11 @@ func (t TencentCloudCOSBackend) ListObjects(prefix string) ([]Object, error) {
 	var objects []Object
 
 	prefix = joinAndNormalizePrefix(t.Prefix, prefix)
-	cosPrefix := prefix
 	cosMarker := ""
-	if cosPrefix != "" {
-		cosPrefix = fmt.Sprintf("%s/", cosPrefix)
-	}
 
 	for {
 		opt := &cos.BucketGetOptions{
-			Prefix:  cosPrefix,
+			Prefix:  prefix,
 			MaxKeys: 100,
 			Marker:  cosMarker,
 		}
@@ -122,7 +117,6 @@ func (t TencentCloudCOSBackend) ListObjects(prefix string) ([]Object, error) {
 			break
 		}
 
-		cosPrefix = bucketGetResult.Prefix
 		cosMarker = bucketGetResult.NextMarker
 	}
 

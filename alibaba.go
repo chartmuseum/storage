@@ -98,7 +98,6 @@ func (b AlibabaCloudOSSBackend) ListObjects(prefix string) ([]Object, error) {
 		if !lor.IsTruncated {
 			break
 		}
-		ossPrefix = oss.Prefix(lor.Prefix)
 		marker = oss.Marker(lor.NextMarker)
 	}
 

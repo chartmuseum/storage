@@ -49,6 +49,8 @@ type (
 
 	// Backend is a generic interface for storage backends
 	Backend interface {
+		// ListObjects lists objects directly under prefix, relative to the backend root.
+		// The returned object paths are relative to prefix.
 		ListObjects(prefix string) ([]Object, error)
 		GetObject(path string) (Object, error)
 		PutObject(path string, content []byte) error
@@ -113,11 +115,11 @@ func joinAndNormalizePrefix(basePrefix, prefix string) string {
 }
 
 func removePrefixFromObjectPath(prefix string, path string) string {
-	if prefix == "" {
-		return path
+	relativePath, ok := strings.CutPrefix(path, prefix)
+	if !ok {
+		return ""
 	}
-	path = strings.Replace(path, fmt.Sprintf("%s/", prefix), "", 1)
-	return path
+	return relativePath
 }
 
 func objectPathIsInvalid(path string) bool {
