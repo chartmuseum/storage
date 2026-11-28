@@ -18,6 +18,7 @@ package storage
 
 import (
 	"fmt"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -48,6 +49,8 @@ type (
 
 	// Backend is a generic interface for storage backends
 	Backend interface {
+		// ListObjects lists objects directly under prefix, relative to the backend root.
+		// The returned object paths are relative to prefix.
 		ListObjects(prefix string) ([]Object, error)
 		GetObject(path string) (Object, error)
 		PutObject(path string, content []byte) error
@@ -97,12 +100,26 @@ func cleanPrefix(prefix string) string {
 	return strings.Trim(prefix, "/")
 }
 
-func removePrefixFromObjectPath(prefix string, path string) string {
-	if prefix == "" {
-		return path
+// normalizePath ensures a non-empty path ends with a slash
+func normalizePath(path string) string {
+	if path != "" && !strings.HasSuffix(path, "/") {
+		path += "/"
 	}
-	path = strings.Replace(path, fmt.Sprintf("%s/", prefix), "", 1)
 	return path
+}
+
+// joinAndNormalizePrefix joins base prefix and prefix, then ensures the result ends with a slash
+func joinAndNormalizePrefix(basePrefix, prefix string) string {
+	joined := path.Join(basePrefix, prefix)
+	return normalizePath(joined)
+}
+
+func removePrefixFromObjectPath(prefix string, path string) string {
+	relativePath, ok := strings.CutPrefix(path, prefix)
+	if !ok {
+		return ""
+	}
+	return relativePath
 }
 
 func objectPathIsInvalid(path string) bool {
